@@ -1,8 +1,11 @@
 package com.fleetops.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import org.hibernate.proxy.HibernateProxy;
 import com.fleetops.entity.AuditLog;
 import com.fleetops.repository.AuditLogRepository;
 import org.slf4j.Logger;
@@ -21,10 +24,17 @@ public class AuditLogServiceImpl implements AuditLogService {
     private final AuditLogRepository auditLogRepository;
     private final ObjectMapper objectMapper;
 
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+    private abstract static class HibernateProxyMixIn {
+    }
+
     public AuditLogServiceImpl(AuditLogRepository auditLogRepository) {
         this.auditLogRepository = auditLogRepository;
         this.objectMapper = new ObjectMapper();
+        this.objectMapper.registerModule(new JavaTimeModule());
+        this.objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
         this.objectMapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
+        this.objectMapper.addMixIn(HibernateProxy.class, HibernateProxyMixIn.class);
     }
 
     @Override
