@@ -151,7 +151,9 @@ public class FuelLogServiceImpl implements FuelLogService {
         if (!existingLog.isDeleted()) {
             throw new com.fleetops.exception.InvalidOperationException("Fuel log is already active and cannot be restored");
         }
-        
+
+        validateAndSetVehicle(existingLog);
+
         existingLog.setDeleted(false);
         existingLog.setDeletedAt(null);
         existingLog.setDeletedBy(null);
