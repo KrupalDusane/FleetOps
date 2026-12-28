@@ -1,12 +1,22 @@
-document.addEventListener('DOMContentLoaded', async () => {
-    // Populate username
-    const username = localStorage.getItem('fleetops_username');
-    if (username) {
-        document.getElementById('currentUser').textContent = `User: ${username}`;
-    } else {
-        window.location.href = '/login';
-    }
+const STATUS_OPTIONS = {
+    VEHICLE: [
+        { value: 'AVAILABLE', label: 'Available' },
+        { value: 'IN_SERVICE', label: 'In Service' },
+        { value: 'UNDER_MAINTENANCE', label: 'Under Maintenance' }
+    ],
+    DRIVER: [
+        { value: 'ON_DUTY', label: 'On Duty' },
+        { value: 'OFF_DUTY', label: 'Off Duty' }
+    ],
+    MAINTENANCE: [
+        { value: 'SCHEDULED', label: 'Scheduled' },
+        { value: 'IN_PROGRESS', label: 'In Progress' },
+        { value: 'COMPLETED', label: 'Completed' },
+        { value: 'CANCELLED', label: 'Cancelled' }
+    ]
+};
 
+document.addEventListener('DOMContentLoaded', async () => {
     // Populate dropdowns
     await populateDropdowns();
     toggleFilters();
@@ -32,12 +42,24 @@ async function populateDropdowns() {
         drivers.forEach(d => {
             const opt = document.createElement('option');
             opt.value = d.id;
-            opt.textContent = `${d.firstName} ${d.lastName}`;
+            opt.textContent = d.name;
             dSelect.appendChild(opt);
         });
     } catch (e) {
         console.error("Error populating dropdowns", e);
     }
+}
+
+function populateStatusOptions(reportType) {
+    const statusSelect = document.getElementById('status');
+    statusSelect.innerHTML = '<option value="">All Statuses</option>';
+    const options = STATUS_OPTIONS[reportType] || [];
+    options.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item.value;
+        opt.textContent = item.label;
+        statusSelect.appendChild(opt);
+    });
 }
 
 function toggleFilters() {
@@ -48,6 +70,8 @@ function toggleFilters() {
     document.getElementById('driverFilterGroup').style.display = 'none';
     document.getElementById('statusFilterGroup').style.display = 'none';
     document.getElementById('dateFilterGroup').style.display = 'none';
+
+    populateStatusOptions(reportType);
 
     if (reportType === 'VEHICLE') {
         document.getElementById('vehicleFilterGroup').style.display = 'block';
@@ -99,13 +123,9 @@ function generateReport(format) {
         if (ed) params.append('endDate', ed);
     }
 
-    const token = localStorage.getItem('fleetops_token');
-    
     fetch(`/api/reports/export?${params.toString()}`, {
         method: 'GET',
-        headers: {
-            'Authorization': 'Bearer ' + token
-        }
+        credentials: 'same-origin'
     })
     .then(response => {
         if (!response.ok) {

@@ -7,6 +7,7 @@
     <!-- Use similar stylesheets to existing views -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
     <style>
         .report-form {
             background: white;
@@ -72,39 +73,45 @@
     </style>
 </head>
 <body>
-    <div class="layout">
+    <div class="app-layout">
         <!-- Sidebar -->
         <aside class="sidebar">
             <div class="sidebar-header">
+                <div class="logo-icon">🚚</div>
                 <h2>FleetOps</h2>
-                <span class="badge">Enterprise</span>
             </div>
             <nav class="sidebar-nav">
                 <ul>
-                    <li><a href="/dashboard">Dashboard</a></li>
-                    <li><a href="/vehicles">Vehicles</a></li>
-                    <li><a href="/drivers">Drivers</a></li>
-                    <li><a href="/fuel">Fuel Logs</a></li>
-                    <li><a href="/maintenance">Maintenance</a></li>
-                    <li><a href="/documents">Documents</a></li>
-                    <li><a href="/audit">Audit Logs</a></li>
-                    <li><a href="/reports" class="active">Reports</a></li>
-                    <li><a href="/deleted-records">Recycle Bin</a></li>
+                    <li><a href="/dashboard"><span class="icon">📊</span> Dashboard</a></li>
+                    <li><a href="/vehicles"><span class="icon">🚛</span> Vehicles</a></li>
+                    <li><a href="/vehicle-documents"><span class="icon">📁</span> Documents</a></li>
+                    <li><a href="/drivers"><span class="icon">👤</span> Drivers</a></li>
+                    <li><a href="/fuel"><span class="icon">💧</span> Fuel Logs</a></li>
+                    <li><a href="/maintenance"><span class="icon">🔧</span> Maintenance</a></li>
+                    <li><a href="/reports" class="active"><span class="icon">📈</span> Reports</a></li>
+                    <li><a href="/deleted-records"><span class="icon">🗑️</span> Recycle Bin</a></li>
+                    <li><a href="/audit"><span class="icon">🔍</span> Audit Logs</a></li>
                 </ul>
             </nav>
             <div class="sidebar-footer">
-                <button onclick="Auth.logout()" class="btn-logout">Logout</button>
+                <a href="/logout" class="logout-link"><span class="icon">🚪</span> Logout</a>
             </div>
         </aside>
 
         <!-- Main Content -->
-        <div class="main-content">
+        <div class="main-wrapper">
             <header class="topbar">
-                <div class="topbar-left">
+                <div class="topbar-title">
                     <h1>Enterprise Reports & Export Center</h1>
                 </div>
-                <div class="topbar-right">
-                    <span id="currentUser" class="user-info">Loading...</span>
+                <div class="topbar-info">
+                    <div class="user-profile">
+                        <div class="avatar">AD</div>
+                        <div class="user-info">
+                            <span class="user-name">Admin</span>
+                            <span class="user-role">Administrator</span>
+                        </div>
+                    </div>
                 </div>
             </header>
 
