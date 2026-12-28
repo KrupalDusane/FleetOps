@@ -45,15 +45,22 @@ public class FuelLogServiceImpl implements FuelLogService {
             Vehicle vehicle = vehicleRepository.findByIdAndDeletedFalse(fuelLog.getVehicle().getId())
                     .orElseThrow(() -> new ResourceNotFoundException("Active Vehicle not found with id: " + fuelLog.getVehicle().getId()));
             
-            // Check odometer against latest fuel log
-            fuelLogRepository.findFirstByVehicleIdAndDeletedFalseOrderByOdometerAtFuelingDesc(vehicle.getId())
-                .ifPresent(latestLog -> {
-                    if (fuelLog.getId() == null || !fuelLog.getId().equals(latestLog.getId())) {
-                        if (fuelLog.getOdometerAtFueling() < latestLog.getOdometerAtFueling()) {
-                            throw new com.fleetops.exception.InvalidOperationException("Odometer reading cannot be less than the previous entry (" + latestLog.getOdometerAtFueling() + ").");
-                        }
-                    }
-                });
+            // Check odometer against non-deleted logs on earlier and later dates (same-day logs allowed in any entry order)
+            if (fuelLog.getFuelDate() != null) {
+                Integer maxEarlierOdometer = fuelLogRepository.findMaxOdometerBeforeDate(
+                        vehicle.getId(), fuelLog.getFuelDate(), fuelLog.getId());
+                if (maxEarlierOdometer != null && fuelLog.getOdometerAtFueling() < maxEarlierOdometer) {
+                    throw new com.fleetops.exception.InvalidOperationException(
+                            "Odometer reading cannot be less than an earlier entry (" + maxEarlierOdometer + ").");
+                }
+
+                Integer minLaterOdometer = fuelLogRepository.findMinOdometerAfterDate(
+                        vehicle.getId(), fuelLog.getFuelDate(), fuelLog.getId());
+                if (minLaterOdometer != null && fuelLog.getOdometerAtFueling() > minLaterOdometer) {
+                    throw new com.fleetops.exception.InvalidOperationException(
+                            "Odometer reading cannot be greater than a later entry (" + minLaterOdometer + ").");
+                }
+            }
                 
             fuelLog.setVehicle(vehicle);
         } else {

@@ -51,6 +51,22 @@ public interface FuelLogRepository extends JpaRepository<FuelLog, Long> {
     java.util.Optional<FuelLog> findByIdAndDeletedFalse(Long id);
     
     java.util.Optional<FuelLog> findFirstByVehicleIdAndDeletedFalseOrderByOdometerAtFuelingDesc(Long vehicleId);
+
+    @Query("SELECT MAX(f.odometerAtFueling) FROM FuelLog f " +
+           "WHERE f.vehicle.id = :vehicleId AND f.deleted = false " +
+           "AND f.fuelDate < :fuelDate AND (:excludeId IS NULL OR f.id <> :excludeId)")
+    Integer findMaxOdometerBeforeDate(
+            @Param("vehicleId") Long vehicleId,
+            @Param("fuelDate") LocalDate fuelDate,
+            @Param("excludeId") Long excludeId);
+
+    @Query("SELECT MIN(f.odometerAtFueling) FROM FuelLog f " +
+           "WHERE f.vehicle.id = :vehicleId AND f.deleted = false " +
+           "AND f.fuelDate > :fuelDate AND (:excludeId IS NULL OR f.id <> :excludeId)")
+    Integer findMinOdometerAfterDate(
+            @Param("vehicleId") Long vehicleId,
+            @Param("fuelDate") LocalDate fuelDate,
+            @Param("excludeId") Long excludeId);
     
     @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"vehicle"})
     java.util.List<FuelLog> findAllByDeletedFalse();
