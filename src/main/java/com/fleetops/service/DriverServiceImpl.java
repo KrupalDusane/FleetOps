@@ -30,9 +30,13 @@ public class DriverServiceImpl implements DriverService {
     @Override
     @org.springframework.transaction.annotation.Transactional
     public Driver createDriver(Driver driver) {
-        if (driverRepository.existsByLicenseNumberAndDeletedFalse(driver.getLicenseNumber())) {
+        driverRepository.findByLicenseNumber(driver.getLicenseNumber()).ifPresent(existing -> {
+            if (existing.isDeleted()) {
+                throw new com.fleetops.exception.InvalidOperationException(
+                        "A deleted driver with this license number already exists. Please restore it from Deleted Records instead.");
+            }
             throw new com.fleetops.exception.InvalidOperationException("License number must be unique.");
-        }
+        });
         if (driver.getPhone() != null && !driver.getPhone().matches("^\\+?[0-9]{10,15}$")) {
             throw new com.fleetops.exception.InvalidOperationException("Invalid phone number format.");
         }
@@ -68,9 +72,15 @@ public class DriverServiceImpl implements DriverService {
     @Override
     @org.springframework.transaction.annotation.Transactional
     public Driver updateDriver(Long id, Driver driverDetails) {
-        if (driverRepository.existsByLicenseNumberAndIdNotAndDeletedFalse(driverDetails.getLicenseNumber(), id)) {
-            throw new com.fleetops.exception.InvalidOperationException("License number must be unique.");
-        }
+        driverRepository.findByLicenseNumber(driverDetails.getLicenseNumber()).ifPresent(existing -> {
+            if (!existing.getId().equals(id)) {
+                if (existing.isDeleted()) {
+                    throw new com.fleetops.exception.InvalidOperationException(
+                            "A deleted driver with this license number already exists. Please restore it from Deleted Records instead.");
+                }
+                throw new com.fleetops.exception.InvalidOperationException("License number must be unique.");
+            }
+        });
         if (driverDetails.getPhone() != null && !driverDetails.getPhone().matches("^\\+?[0-9]{10,15}$")) {
             throw new com.fleetops.exception.InvalidOperationException("Invalid phone number format.");
         }

@@ -29,6 +29,8 @@ public interface VehicleRepository extends JpaRepository<Vehicle, Long> {
 
     java.util.Optional<Vehicle> findByIdAndDeletedFalse(Long id);
     
+    java.util.Optional<Vehicle> findByVehicleNumber(String vehicleNumber);
+
     boolean existsByVehicleNumberAndDeletedFalse(String vehicleNumber);
 
     boolean existsByVehicleNumberAndIdNotAndDeletedFalse(String vehicleNumber, Long id);

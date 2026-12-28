@@ -32,6 +32,8 @@ public interface DriverRepository extends JpaRepository<Driver, Long> {
 
     long countByCurrentVehicleIdAndDeletedFalse(Long vehicleId);
 
+    java.util.Optional<Driver> findByLicenseNumber(String licenseNumber);
+
     boolean existsByLicenseNumberAndDeletedFalse(String licenseNumber);
 
     boolean existsByLicenseNumberAndIdNotAndDeletedFalse(String licenseNumber, Long id);

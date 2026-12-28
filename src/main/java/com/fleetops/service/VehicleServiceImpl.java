@@ -23,9 +23,13 @@ public class VehicleServiceImpl implements VehicleService {
     @Override
     @org.springframework.transaction.annotation.Transactional
     public Vehicle createVehicle(Vehicle vehicle) {
-        if (vehicleRepository.existsByVehicleNumberAndDeletedFalse(vehicle.getVehicleNumber())) {
+        vehicleRepository.findByVehicleNumber(vehicle.getVehicleNumber()).ifPresent(existing -> {
+            if (existing.isDeleted()) {
+                throw new com.fleetops.exception.InvalidOperationException(
+                        "A deleted vehicle with this vehicle number already exists. Please restore it from Deleted Records instead.");
+            }
             throw new com.fleetops.exception.InvalidOperationException("Vehicle number must be unique.");
-        }
+        });
         if (vehicle.getManufacturingYear() < 1900 || vehicle.getManufacturingYear() > java.time.Year.now().getValue()) {
             throw new com.fleetops.exception.InvalidOperationException("Invalid manufacturing year.");
         }
@@ -53,9 +57,15 @@ public class VehicleServiceImpl implements VehicleService {
     @Override
     @org.springframework.transaction.annotation.Transactional
     public Vehicle updateVehicle(Long id, Vehicle vehicleDetails) {
-        if (vehicleRepository.existsByVehicleNumberAndIdNotAndDeletedFalse(vehicleDetails.getVehicleNumber(), id)) {
-            throw new com.fleetops.exception.InvalidOperationException("Vehicle number must be unique.");
-        }
+        vehicleRepository.findByVehicleNumber(vehicleDetails.getVehicleNumber()).ifPresent(existing -> {
+            if (!existing.getId().equals(id)) {
+                if (existing.isDeleted()) {
+                    throw new com.fleetops.exception.InvalidOperationException(
+                            "A deleted vehicle with this vehicle number already exists. Please restore it from Deleted Records instead.");
+                }
+                throw new com.fleetops.exception.InvalidOperationException("Vehicle number must be unique.");
+            }
+        });
         if (vehicleDetails.getManufacturingYear() < 1900 || vehicleDetails.getManufacturingYear() > java.time.Year.now().getValue()) {
             throw new com.fleetops.exception.InvalidOperationException("Invalid manufacturing year.");
         }
